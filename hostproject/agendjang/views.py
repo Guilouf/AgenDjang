@@ -30,6 +30,12 @@ class DateRangeViewSet(viewsets.ModelViewSet):
 
 
 class EventViewSet(viewsets.ViewSet):
+    @staticmethod
+    def _event_color(daterange, now):
+        if daterange.task.done:
+            return 'green'
+        return 'red' if now > daterange.end_date else 'blue'
+
     def list(self, request):
         """'start' and 'end' params are ISO datetimes with the browser's UTC offset"""
         start = datetime.fromisoformat(request.query_params.get('start'))
@@ -43,6 +49,7 @@ class EventViewSet(viewsets.ViewSet):
             end_date__gt=start,
         )
 
+        now = timezone.now()
         qs = [
             {
                 'taskId': daterange.task_id,
@@ -53,7 +60,7 @@ class EventViewSet(viewsets.ViewSet):
                 # known limitation (won't fix): on DST-change days a local day lasts 23h or 25h,
                 # so all-day tasks created on those days show as timed events
                 'allDay': daterange.end_date - daterange.start_date == timedelta(hours=24),
-                'color': 'red' if (not daterange.task.done and timezone.now() > daterange.end_date) else 'green',
+                'color': self._event_color(daterange, now),
             }
             for daterange in dateranges
         ]

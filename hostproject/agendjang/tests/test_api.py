@@ -87,8 +87,32 @@ class EventApiTest(APITestCase):
 
         self.assertEqual(response.data[0]['color'], 'green')
 
-    def test_future_undone_task_is_green(self):
+    def test_future_undone_task_is_blue(self):
         task = Task.objects.create(name="Future", done=False)
+        DateRange.objects.create(
+            start_date=self.today + timedelta(days=2),
+            end_date=self.today + timedelta(days=3),
+            task=task,
+        )
+
+        response = self.get_events()
+
+        self.assertEqual(response.data[0]['color'], 'blue')
+
+    def test_ongoing_undone_task_is_blue(self):
+        task = Task.objects.create(name="In progress", done=False)
+        DateRange.objects.create(
+            start_date=self.today - timedelta(days=1),
+            end_date=self.today + timedelta(days=1),
+            task=task,
+        )
+
+        response = self.get_events()
+
+        self.assertEqual(response.data[0]['color'], 'blue')
+
+    def test_future_done_task_is_green(self):
+        task = Task.objects.create(name="Finished early", done=True)
         DateRange.objects.create(
             start_date=self.today + timedelta(days=2),
             end_date=self.today + timedelta(days=3),
