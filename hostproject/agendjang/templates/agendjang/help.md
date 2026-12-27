@@ -1,5 +1,8 @@
 # Task manipulation
 
+- **Calendar colors:** Completed tasks are green. Unfinished tasks are
+blue until their scheduled end time has passed, then red.
+
 - **Create a new task:** Click on any date, a dialog appears and will
  post the new task to the correct date, resulting in the creation
   of a new daterange
